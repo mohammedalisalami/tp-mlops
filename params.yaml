@@ -1,0 +1,11 @@
+preparation:
+  test_size: 0.25         # part des donnees reservee a l'evaluation
+  random_state: 42        # graine du decoupage
+entrainement:
+  n_estimators: 300       # nombre d'arbres
+  max_depth: 12           # profondeur maximale
+validation:
+  seuil_f1: 0.82          # sous ce seuil, le modele est refuse
+defi:
+  taille_max_mo: 2.0
+  latence_max_ms: 18.9    # latence de base mesuree (56.8 ms) / 3
