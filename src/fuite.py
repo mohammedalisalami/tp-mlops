@@ -4,7 +4,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import f1_score
 from sklearn.model_selection import train_test_split
 df = pd.read_csv('data/transactions.csv')
-rng = np.random.default_rng(1)                              # resultat de l'enquete, connu APRES coup
+rng = np.random.default_rng(1) # resultat de l'enquete, connu APRES coup
 df['statut_enquete'] = np.where(rng.random(len(df)) < 0.97, df['fraude'], 1 - df['fraude'])
 X, y = df.drop(columns='fraude'), df['fraude']
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42)
