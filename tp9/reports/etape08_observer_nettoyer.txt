@@ -1,0 +1,45 @@
+﻿
+$ docker logs fraude
+INFO:     Started server process [1]
+INFO:     172.17.0.1:52460 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52460 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:52460 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+
+$ docker exec fraude python -c "import sklearn; print(sklearn.__version__)"
+1.9.1
+
+$ docker exec fraude ls /app /app/models
+/app:
+api
+models
+requirements.txt
+
+/app/models:
+model.pkl
+
+$ docker stats --no-stream fraude
+CONTAINER ID   NAME      CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+8aa7888b3a44   fraude    0.15%     142.4MiB / 7.708GiB   1.80%     2.55kB / 1.49kB   17.7MB / 0B   24
+
+$ docker stop fraude
+fraude
+
+$ docker ps -a
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS                              PORTS                                             NAMES
+8aa7888b3a44   fraude-api:1.0          "uvicorn api.main:ap…"   13 seconds ago   Exited (0) Less than a second ago                                                     fraude
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      25 minutes ago   Up 25 minutes                       0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+8cdc45fafc88   tp-kafka-spark:4.2.0    "jupyter lab --ip=0.…"   2 days ago       Exited (255) 7 hours ago            0.0.0.0:4040->4040/tcp, 0.0.0.0:8888->8888/tcp    spark-jupyter
+f0faf4a0ed6c   apache/kafka:4.1.2      "/__cacert_entrypoin…"   2 days ago       Exited (255) 7 hours ago            9092/tcp, 0.0.0.0:9094->9094/tcp                  kafka
+
+$ docker rm fraude
+fraude
+
+$ docker ps -a
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS                     PORTS                                             NAMES
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      25 minutes ago   Up 25 minutes              0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+8cdc45fafc88   tp-kafka-spark:4.2.0    "jupyter lab --ip=0.…"   2 days ago       Exited (255) 7 hours ago   0.0.0.0:4040->4040/tcp, 0.0.0.0:8888->8888/tcp    spark-jupyter
+f0faf4a0ed6c   apache/kafka:4.1.2      "/__cacert_entrypoin…"   2 days ago       Exited (255) 7 hours ago   9092/tcp, 0.0.0.0:9094->9094/tcp                  kafka
+

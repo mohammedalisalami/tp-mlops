@@ -1,0 +1,9 @@
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+    - scikit-learn==1.5.*      # MEME version qu'en local
+    - pandas==2.2.*
+    - mlflow
+    - azureml-mlflow           # relie MLflow au workspace

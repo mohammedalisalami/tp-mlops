@@ -1,0 +1,242 @@
+﻿
+$ python appel.py POST http://127.0.0.1:5000/predict
+200 OK
+{"fraude":true,"probabilite":0.8899}
+
+
+$ python appel.py POST http://127.0.0.1:5000/predict montant=abc
+500 INTERNAL SERVER ERROR
+<!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+
+
+$ python appel.py POST http://127.0.0.1:8000/predict
+200 OK
+{"fraude":true,"probabilite":0.8899}
+
+$ python appel.py POST http://127.0.0.1:8000/predict montant=abc
+422 Unprocessable Content
+{"detail":[{"type":"float_parsing","loc":["body","montant"],"msg":"Input should be a valid number, unable to parse string as a number","input":"abc"}]}
+
+--- terminal 1 (Flask) ---
+ * Serving Flask app 'flask_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 17:17:26] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 17:17:30] "POST /predict HTTP/1.1" 200 -
+[2026-12-03 17:17:31,180] ERROR in app: Exception on /predict [POST]
+Traceback (most recent call last):
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Razer\tp-mlops\tp10-api\flask_app.py", line 18, in predict
+    p = float(modele.predict_proba(X)[0, 1])
+              ~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\sklearn\ensemble\_forest.py", line 945, in predict_proba
+    X = self._validate_X_predict(X)
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\sklearn\ensemble\_forest.py", line 615, in _validate_X_predict
+    X = validate_data(
+        self,
+    ...<4 lines>...
+        ensure_all_finite=ensure_all_finite,
+    )
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\sklearn\utils\validation.py", line 3041, in validate_data
+    out = check_array(X, input_name="X", **check_params)
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\sklearn\utils\validation.py", line 1038, in check_array
+    array = _asarray_with_order(array, order=order, dtype=dtype, xp=xp)
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\sklearn\utils\_array_api.py", line 983, in _asarray_with_order
+    array = numpy.asarray(array, order=order, dtype=dtype)
+  File "C:\Users\Razer\tp-mlops\.venv\Lib\site-packages\pandas\core\generic.py", line 1985, in __array__
+    arr = np.asarray(values, dtype=dtype)
+ValueError: could not convert string to float: 'abc'
+127.0.0.1 - - [03/Dec/2026 17:17:31] "POST /predict HTTP/1.1" 500 -
+
+$ curl.exe -sv http://127.0.0.1:8000/health
+{"statut":"ok","modele_charge":true}*   Trying 127.0.0.1:8000...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8000) from 127.0.0.1 port 56726 
+* using HTTP/1.x
+> GET /health HTTP/1.1
+
+> Host: 127.0.0.1:8000
+
+> User-Agent: curl/8.23.0
+
+> Accept: */*
+
+> 
+
+* Request completely sent off
+< HTTP/1.1 200 OK
+
+< date: Thu, 03 Dec 2026 17:17:35 GMT
+
+< server: uvicorn
+
+< content-length: 36
+
+< content-type: application/json
+
+< 
+
+{ [36 bytes data]
+* Connection #0 to host 127.0.0.1:8000 left intact
+
+$ python appel.py GET http://127.0.0.1:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+$ python appel.py GET http://127.0.0.1:8000/v1/model-info
+200 OK
+{"version_modele":"1.0.0","variables":["montant","anciennete","freq_24h","nuit"]}
+
+$ python appel.py POST http://127.0.0.1:8000/v1/predict
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"13244886"}
+
+$ python appel.py POST http://127.0.0.1:8000/v1/predict montant=-5
+422 Unprocessable Content
+{"detail":[{"type":"greater_than","loc":["body","montant"],"msg":"Input should be greater than 0","input":-5,"ctx":{"gt":0.0}}]}
+
+$ python appel.py POST http://127.0.0.1:8000/v1/predict pays=MA
+422 Unprocessable Content
+{"detail":[{"type":"extra_forbidden","loc":["body","pays"],"msg":"Extra inputs are not permitted","input":"MA"}]}
+
+$ python appel.py GET http://127.0.0.1:8000/v1/predict
+405 Method Not Allowed
+{"detail":"Method Not Allowed"}
+
+$ python appel.py POST http://127.0.0.1:8000/predict
+404 Not Found
+{"detail":"Not Found"}
+
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 200 1
+200 requetes, 1 clients : 27 req/s, mediane 34.2 ms, p95 47.5 ms
+
+$ python tests/charge.py http://127.0.0.1:8001/v1/predict 200 1
+200 requetes, 1 clients : 9 req/s, mediane 109.5 ms, p95 120.4 ms
+
+--- 1 processus ---
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 400 20
+400 requetes, 20 clients : 37 req/s, mediane 524.8 ms, p95 635.5 ms
+
+--- terminal 1 (journal, 1 processus, dernieres lignes) ---
+INFO:     127.0.0.1:57551 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57552 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57555 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57554 - "POST /v1/predict HTTP/1.1" 200 OK
+
+--- 2 processus ---
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 400 20
+400 requetes, 20 clients : 64 req/s, mediane 310.8 ms, p95 544.3 ms
+
+--- terminal 1 (demarrage avec --workers 2) ---
+INFO:     Started parent process [23604]
+INFO:     Started server process [7316]
+INFO:     Waiting for application startup.
+INFO:     Started server process [16048]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Application startup complete.
+
+$ Get-Content .env
+API_KEY=zqnQM3... (43 caracteres, valeur complete dans .env)
+
+$ python -m trustme -d certs
+Generated a certificate for 'localhost', '127.0.0.1', '::1'
+Configure your server to use the following files:
+  cert=certs\server.pem
+  key=certs\server.key
+Configure your client to use the following files:
+  cert=certs\client.pem
+
+$ python appel.py GET https://127.0.0.1:8443/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+$ python appel.py POST https://127.0.0.1:8443/v1/predict --cle $CLE
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"e10af31b"}
+
+$ python appel.py POST http://127.0.0.1:8001/v1/predict --cle admin
+200 OK
+{"fraude":true,"probabilite":0.8899}
+
+$ python appel.py POST http://127.0.0.1:9001/v1/predict --cle admin
+200 OK
+{"fraude":true,"probabilite":0.8899}
+
+--- terminal 4 : espion devant le brouillon (HTTP) ---
+espion en ecoute sur 9001, relaie vers 8001
+--- client -> serveur : 287 octets ---
+POST /v1/predict HTTP/1.1
+Host: 127.0.0.1:9001
+User-Agent: python-requests/2.34.2
+Accept-Encoding: gzip, deflate
+Accept: */*
+Connection: keep-alive
+X-API-Key: admin
+Content-Length: 61
+Content-Type: application/json
+
+{"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}
+
+$ python appel.py POST https://127.0.0.1:9443/v1/predict --cle $CLE
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"8900ea58"}
+
+--- terminal 4 : espion devant la version securisee (HTTPS) ---
+espion en ecoute sur 9443, relaie vers 8443
+--- client -> serveur : 517 octets ---
+16 03 01 02 00 01 00 01 fc 03 03 2f 89 b7 73 84 0a b5 ab 06 82 d3 1d e8 ...
+--- client -> serveur : 80 octets ---
+14 03 03 00 01 01 17 03 03 00 45 c3 cc 5b 35 81 fe 4f 75 3f d4 c6 71 a9 ...
+--- client -> serveur : 286 octets ---
+17 03 03 01 19 17 88 8a e4 09 ca db d0 65 72 5b 62 4e b1 21 34 97 f1 2b ...
+--- client -> serveur : 83 octets ---
+17 03 03 00 4e 03 24 35 61 d1 bb 98 54 0d 83 99 fa f0 5b 77 5a 84 be 4a ...
+
+$ python attaques/deviner_cle.py http://127.0.0.1:8001/v1/predict
+essai  1  cle=''              -> 401
+essai  2  cle='test'          -> 401
+essai  3  cle='1234'          -> 401
+essai  4  cle='123456'        -> 401
+essai  5  cle='azerty'        -> 401
+essai  6  cle='password'      -> 401
+essai  7  cle='secret'        -> 401
+essai  8  cle='api'           -> 401
+essai  9  cle='apikey'        -> 401
+essai 10  cle='cle'           -> 401
+essai 11  cle='admin'         -> 200
+CLE TROUVEE en 11 essais : 'admin'
+
+$ python attaques/deviner_cle.py https://127.0.0.1:8443/v1/predict
+essai  1  cle=''              -> 401
+essai  2  cle='test'          -> 401
+essai  3  cle='1234'          -> 401
+essai  4  cle='123456'        -> 401
+essai  5  cle='azerty'        -> 401
+essai  6  cle='password'      -> 401
+essai  7  cle='secret'        -> 401
+essai  8  cle='api'           -> 401
+essai  9  cle='apikey'        -> 401
+essai 10  cle='cle'           -> 401
+essai 11  cle='admin'         -> 401
+essai 12  cle='root'          -> 401
+essai 13  cle='changeme'      -> 401
+essai 14  cle='cle-tp-2026'   -> 401
+echec : aucune des 14 cles n'a fonctionne
+
+$ Select-String "CLE_API =" api\brouillon.py, api\main_securisee.py
+api/brouillon.py:13:CLE_API = "admin"                               # FAILLES 2 et 3 : cle faible, ecrite dans le code
+api/main_securisee.py:15:CLE_API = os.environ["API_KEY"]                          # secret lu dans l'environnement

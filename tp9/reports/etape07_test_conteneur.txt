@@ -1,0 +1,23 @@
+﻿
+$ docker run -d --name fraude -p 8000:8000 fraude-api:1.0
+8aa7888b3a447578d499ff78d8cbe3850719fe6a82a12cc6a3677e1962294a5f
+
+$ docker ps
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS          PORTS                                             NAMES
+8aa7888b3a44   fraude-api:1.0          "uvicorn api.main:ap…"   7 seconds ago    Up 5 seconds    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp       fraude
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      25 minutes ago   Up 25 minutes   0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+
+$ Invoke-RestMethod http://localhost:8000/health
+
+statut version hote        
+------ ------- ----        
+ok     1.0     8aa7888b3a44
+
+$ Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict -ContentType "application/json" -Body $corps
+       1.0     8aa7888b3a44
+
+$ (requete sans 'nuit') -> code HTTP
+422
+
+
+

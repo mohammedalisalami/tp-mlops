@@ -1,0 +1,25 @@
+INFO:     Loading environment from '.env'
+INFO:     Started server process [19020]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on https://127.0.0.1:8443 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57972 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57976 - "GET /health HTTP/1.1" 200 OK
+2026-12-03 17:18:42,801 INFO prediction id=e10af31b version=1.0.0 proba=0.8899 duree_ms=42.9
+INFO:     127.0.0.1:57978 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-03 17:18:48,184 INFO prediction id=8900ea58 version=1.0.0 proba=0.8899 duree_ms=23.6
+INFO:     127.0.0.1:57987 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58001 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58002 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58003 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58004 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58005 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58006 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58007 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58008 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58009 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58010 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58011 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58012 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58013 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58014 - "POST /v1/predict HTTP/1.1" 401 Unauthorized

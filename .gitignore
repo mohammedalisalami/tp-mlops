@@ -6,3 +6,6 @@ __pycache__/
 data/transactions_corrompu.csv
 models/model_fuite.pkl
 data/transactions_fuite.csv
+
+# images Docker exportees (TP9, > 100 Mo, refusees par GitHub)
+*.tar

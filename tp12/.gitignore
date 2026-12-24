@@ -1,0 +1,4 @@
+etat.json
+outputs/
+mlruns/
+__pycache__/

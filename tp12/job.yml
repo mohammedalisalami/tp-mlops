@@ -1,0 +1,14 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+code: ./src
+command: >-
+  python pipeline_azure.py --data ${{inputs.donnees}}
+  --n_estimators ${{inputs.n_estimators}} --max_depth ${{inputs.max_depth}}
+inputs:
+  donnees:
+    type: uri_file
+    path: azureml:transactions:1          # version 1 du jeu de donnees
+  n_estimators: 300
+  max_depth: 12
+environment: azureml:sklearn-tp:1         # environnement versionne
+compute: azureml:cluster-cpu
+experiment_name: tp12-detection-fraude

@@ -1,0 +1,20 @@
+--- version 1 (seule verification : est-ce un nombre ?) ---
+Benali                : Fraude probable : probabilite 0.8899
+montant -5            : Transaction normale : probabilite 0.0011
+montant abc           : Tous les champs doivent etre des nombres.
+
+--- terminal 3 (Flask) ---
+ * Serving Flask app 'web_flask/app_v1'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 17:34:59] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 17:34:59] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 17:34:59] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 17:34:59] "POST / HTTP/1.1" 200 -
+
+
+--- version 2 (memes bornes que l'API) ---
+Benali                : Fraude probable : probabilite 0.8899
+montant -5            : Valeur hors bornes : montant

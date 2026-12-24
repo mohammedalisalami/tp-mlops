@@ -1,0 +1,35 @@
+﻿
+$ & "$root\.venv\Scripts\python.exe" --version
+Python 3.13.1
+
+$ docker run --rm python:3.12-slim python --version
+Python 3.12.16
+
+$ docker run --rm python:3.12-slim python -c "print('Bonjour depuis un conteneur')"
+Bonjour depuis un conteneur
+
+$ docker run --name essai python:3.12-slim python --version
+Python 3.12.16
+
+$ docker ps
+CONTAINER ID   IMAGE                   COMMAND               CREATED          STATUS          PORTS                                             NAMES
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"   14 minutes ago   Up 14 minutes   0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+
+$ docker ps -a
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS                              PORTS                                             NAMES
+0264f112853e   python:3.12-slim        "python --version"       1 second ago     Exited (0) Less than a second ago                                                     essai
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      15 minutes ago   Up 14 minutes                       0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+8cdc45fafc88   tp-kafka-spark:4.2.0    "jupyter lab --ip=0.…"   2 days ago       Exited (255) 6 hours ago            0.0.0.0:4040->4040/tcp, 0.0.0.0:8888->8888/tcp    spark-jupyter
+f0faf4a0ed6c   apache/kafka:4.1.2      "/__cacert_entrypoin…"   2 days ago       Exited (255) 6 hours ago            9092/tcp, 0.0.0.0:9094->9094/tcp                  kafka
+
+$ docker rm essai
+essai
+
+$ docker images
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+apache/kafka:4.1.2      5cc2a2fd93fa        674MB          235MB   U    
+ollama/ollama:0.40.19   7e8c7ba387b1       8.55GB         3.43GB   U    
+ollama/ollama:latest    7e8c7ba387b1       8.55GB         3.43GB   U    
+python:3.12-slim        5e2bdb1b0d54        180MB         45.5MB        
+tp-kafka-spark:4.2.0    2a45eae17e3d       1.99GB          756MB   U    
+

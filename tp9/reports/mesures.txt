@@ -1,0 +1,4 @@
+﻿Etape 6 - premiere construction (fraude-api:1.0) : 597.2 s
+Etape 9 - bon ordre, apres modification du code : 2.8 s
+Etape 9 - mauvais ordre, premiere fois : 275.4 s
+Etape 9 - mauvais ordre, apres modification du code : 274 s

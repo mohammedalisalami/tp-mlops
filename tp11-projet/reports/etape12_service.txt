@@ -1,0 +1,12 @@
+
+$ node --no-warnings essai.mjs
+1. dossier Benali   -> fraude=true probabilite=0.8899 version=1.0.0 ref=8301ba97
+      (114 ms)
+2. montant = -5     -> message affiche : "Donnees saisies invalides."
+      (6 ms)
+3. mauvaise cle     -> message affiche : "Application non autorisee."
+      (3 ms)
+4. API arretee      -> message affiche : "Pas de connexion au service."
+      (3 ms)
+5. API muette (3 s) -> message affiche : "Le service ne repond pas, reessayez."
+      (3014 ms)

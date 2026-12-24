@@ -1,0 +1,21 @@
+Benali                : Fraude probable : probabilite 0,8899 - modele 1.0.0, reference 483f5c6b
+montant -5 (serveur)  : Assurez-vous que cette valeur est supérieure ou égale à 0.01.
+250, 84, 1, jour      : Transaction normale : probabilite 0,0 - modele 1.0.0, reference 2046316c
+12000, 2, 15, nuit    : Fraude probable : probabilite 1,0 - modele 1.0.0, reference d43af8b8
+API arretee           : Service de prediction indisponible, reessayez plus tard.
+
+$ historique (administration Django > Verifications)
+13 objects imported automatically (use -v 2 for details).
+
+DATE                 MONTANT ANCIENNETE FREQ24H NUIT PROBA  FRAUDE ID_REQUETE
+2026-12-03 17:35:04  12000.0      2      15  oui    1.0  oui  d43af8b8
+2026-12-03 17:35:04    250.0     84       1  non    0.0  non  2046316c
+2026-12-03 17:35:04   1800.0     30       4  oui 0.8899  oui  483f5c6b
+2026-12-03 17:23:05  12000.0      2      15  oui    1.0  oui  8c028a9d
+2026-12-03 17:23:05    250.0     84       1  non    0.0  non  0da4c2b1
+2026-12-03 17:23:05   1800.0     30       4  oui 0.8899  oui  3e2c5a6e
+
+--- terminal 1 (journal de l'API) ---
+2026-12-03 17:35:04,779 INFO prediction id=483f5c6b version=1.0.0 proba=0.8899 duree_ms=48.0
+2026-12-03 17:35:04,842 INFO prediction id=2046316c version=1.0.0 proba=0.0000 duree_ms=19.7
+2026-12-03 17:35:04,905 INFO prediction id=d43af8b8 version=1.0.0 proba=1.0000 duree_ms=19.2

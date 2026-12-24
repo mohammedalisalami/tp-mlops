@@ -1,0 +1,58 @@
+
+$ curl.exe -sv http://127.0.0.1:8000/health
+{"statut":"ok","modele_charge":true}*   Trying 127.0.0.1:8000...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8000) from 127.0.0.1 port 56726 
+* using HTTP/1.x
+> GET /health HTTP/1.1
+
+> Host: 127.0.0.1:8000
+
+> User-Agent: curl/8.23.0
+
+> Accept: */*
+
+> 
+
+* Request completely sent off
+< HTTP/1.1 200 OK
+
+< date: Thu, 03 Dec 2026 17:17:35 GMT
+
+< server: uvicorn
+
+< content-length: 36
+
+< content-type: application/json
+
+< 
+
+{ [36 bytes data]
+* Connection #0 to host 127.0.0.1:8000 left intact
+
+$ python appel.py GET http://127.0.0.1:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+$ python appel.py GET http://127.0.0.1:8000/v1/model-info
+200 OK
+{"version_modele":"1.0.0","variables":["montant","anciennete","freq_24h","nuit"]}
+
+$ python appel.py POST http://127.0.0.1:8000/v1/predict
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"13244886"}
+
+$ python appel.py POST http://127.0.0.1:8000/v1/predict montant=-5
+422 Unprocessable Content
+{"detail":[{"type":"greater_than","loc":["body","montant"],"msg":"Input should be greater than 0","input":-5,"ctx":{"gt":0.0}}]}
+
+$ python appel.py POST http://127.0.0.1:8000/v1/predict pays=MA
+422 Unprocessable Content
+{"detail":[{"type":"extra_forbidden","loc":["body","pays"],"msg":"Extra inputs are not permitted","input":"MA"}]}
+
+$ python appel.py GET http://127.0.0.1:8000/v1/predict
+405 Method Not Allowed
+{"detail":"Method Not Allowed"}
+
+$ python appel.py POST http://127.0.0.1:8000/predict
+404 Not Found
+{"detail":"Not Found"}

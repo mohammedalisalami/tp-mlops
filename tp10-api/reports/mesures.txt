@@ -1,0 +1,4 @@
+Etape 6 - modele charge une seule fois : 200 requetes, 1 clients : 27 req/s, mediane 34.2 ms, p95 47.5 ms
+Etape 6 - modele recharge a chaque appel : 200 requetes, 1 clients : 9 req/s, mediane 109.5 ms, p95 120.4 ms
+Etape 7 - 1 processus, 20 clients : 400 requetes, 20 clients : 37 req/s, mediane 524.8 ms, p95 635.5 ms
+Etape 7 - 2 processus, 20 clients : 400 requetes, 20 clients : 64 req/s, mediane 310.8 ms, p95 544.3 ms

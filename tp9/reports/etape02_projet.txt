@@ -1,0 +1,18 @@
+﻿
+$ & "$root\.venv\Scripts\python.exe" -c "import sklearn; print(sklearn.__version__)"
+1.9.1
+
+$ Get-ChildItem -Recurse -Name -Exclude __pycache__
+api
+k8s
+models
+.dockerignore
+Dockerfile
+requirements.txt
+api\client.py
+api\main.py
+api\__pycache__\main.cpython-313.pyc
+k8s\deployment.yaml
+k8s\service.yaml
+models\model.pkl
+

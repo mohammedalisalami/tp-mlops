@@ -1,0 +1,27 @@
+$ Get-Content .env
+API_KEY=cle-app-mobile-tp11
+ORIGINES_WEB=http://localhost:8081,http://localhost:8082
+
+$ python appel.py GET http://127.0.0.1:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+$ python appel.py POST http://127.0.0.1:8000/v1/predict --cle cle-app-mobile-tp11
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"4af3f3aa"}
+
+$ python verifier_cors.py
+http://localhost:8081    -> 200  autorisee
+http://localhost:8082    -> 200  autorisee
+http://localhost:9999    -> 400  REFUSEE
+
+--- terminal 1 (demarrage) ---
+2026-12-03 17:34:40,416 INFO origines web autorisees (CORS) : ['http://localhost:8081', 'http://localhost:8082']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+--- diagnostic : API lancee sans --env-file .env ---
+$ python verifier_cors.py
+http://localhost:8081    -> 400  REFUSEE
+http://localhost:8082    -> 400  REFUSEE
+http://localhost:9999    -> 400  REFUSEE
+2026-12-03 17:34:48,870 INFO origines web autorisees (CORS) : AUCUNE

@@ -1,0 +1,17 @@
+
+$ npx expo export --platform web (verifie que l'ecran compile)
+Starting Metro Bundler
+
+Web Bundled 305ms index.js (191 modules)
+
+› web bundles (1):
+_expo/static/js/web/index-f23fa079b7b8ebf3ca01b0bacde88140.js (400KB)
+
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: dist
+
+(resultat : compilation reussie)

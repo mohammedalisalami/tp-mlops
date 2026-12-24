@@ -1,0 +1,5 @@
+Adresse IPv4 du poste : 10.22.248.229
+
+$ python appel.py GET http://10.22.248.229:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}

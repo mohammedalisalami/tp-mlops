@@ -1,0 +1,174 @@
+﻿
+===== etape01_premiers_conteneurs.txt =====
+
+$ & "$root\.venv\Scripts\python.exe" --version
+Python 3.13.1
+
+$ docker run --rm python:3.12-slim python --version
+Python 3.12.16
+
+$ docker run --rm python:3.12-slim python -c "print('Bonjour depuis un conteneur')"
+Bonjour depuis un conteneur
+
+$ docker run --name essai python:3.12-slim python --version
+Python 3.12.16
+
+$ docker ps
+CONTAINER ID   IMAGE                   COMMAND               CREATED          STATUS          PORTS                                             NAMES
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"   14 minutes ago   Up 14 minutes   0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+
+$ docker ps -a
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS                              PORTS                                             NAMES
+0264f112853e   python:3.12-slim        "python --version"       1 second ago     Exited (0) Less than a second ago                                                     essai
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      15 minutes ago   Up 14 minutes                       0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+8cdc45fafc88   tp-kafka-spark:4.2.0    "jupyter lab --ip=0.…"   2 days ago       Exited (255) 6 hours ago            0.0.0.0:4040->4040/tcp, 0.0.0.0:8888->8888/tcp    spark-jupyter
+f0faf4a0ed6c   apache/kafka:4.1.2      "/__cacert_entrypoin…"   2 days ago       Exited (255) 6 hours ago            9092/tcp, 0.0.0.0:9094->9094/tcp                  kafka
+
+$ docker rm essai
+essai
+
+$ docker images
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+apache/kafka:4.1.2      5cc2a2fd93fa        674MB          235MB   U    
+ollama/ollama:0.40.19   7e8c7ba387b1       8.55GB         3.43GB   U    
+ollama/ollama:latest    7e8c7ba387b1       8.55GB         3.43GB   U    
+python:3.12-slim        5e2bdb1b0d54        180MB         45.5MB        
+tp-kafka-spark:4.2.0    2a45eae17e3d       1.99GB          756MB   U    
+
+
+===== etape02_projet.txt =====
+
+$ & "$root\.venv\Scripts\python.exe" -c "import sklearn; print(sklearn.__version__)"
+1.9.1
+
+$ Get-ChildItem -Recurse -Name -Exclude __pycache__
+api
+k8s
+models
+.dockerignore
+Dockerfile
+requirements.txt
+api\client.py
+api\main.py
+api\__pycache__\main.cpython-313.pyc
+k8s\deployment.yaml
+k8s\service.yaml
+models\model.pkl
+
+Etape 6 - premiere construction (fraude-api:1.0) : 597.2 s
+
+===== etape06_build.txt =====
+
+$ docker images fraude-api
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+fraude-api:1.0   9fc2489465ed        691MB          157MB        
+
+
+===== etape07_test_conteneur.txt =====
+
+$ docker run -d --name fraude -p 8000:8000 fraude-api:1.0
+8aa7888b3a447578d499ff78d8cbe3850719fe6a82a12cc6a3677e1962294a5f
+
+$ docker ps
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS          PORTS                                             NAMES
+8aa7888b3a44   fraude-api:1.0          "uvicorn api.main:ap…"   7 seconds ago    Up 5 seconds    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp       fraude
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      25 minutes ago   Up 25 minutes   0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+
+$ Invoke-RestMethod http://localhost:8000/health
+
+statut version hote        
+------ ------- ----        
+ok     1.0     8aa7888b3a44
+
+$ Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict -ContentType "application/json" -Body $corps
+       1.0     8aa7888b3a44
+
+$ (requete sans 'nuit') -> code HTTP
+422
+
+
+
+
+===== etape08_observer_nettoyer.txt =====
+
+$ docker logs fraude
+INFO:     Started server process [1]
+INFO:     172.17.0.1:52460 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52460 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:52460 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+
+$ docker exec fraude python -c "import sklearn; print(sklearn.__version__)"
+1.9.1
+
+$ docker exec fraude ls /app /app/models
+/app:
+api
+models
+requirements.txt
+
+/app/models:
+model.pkl
+
+$ docker stats --no-stream fraude
+CONTAINER ID   NAME      CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+8aa7888b3a44   fraude    0.15%     142.4MiB / 7.708GiB   1.80%     2.55kB / 1.49kB   17.7MB / 0B   24
+
+$ docker stop fraude
+fraude
+
+$ docker ps -a
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS                              PORTS                                             NAMES
+8aa7888b3a44   fraude-api:1.0          "uvicorn api.main:ap…"   13 seconds ago   Exited (0) Less than a second ago                                                     fraude
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      25 minutes ago   Up 25 minutes                       0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+8cdc45fafc88   tp-kafka-spark:4.2.0    "jupyter lab --ip=0.…"   2 days ago       Exited (255) 7 hours ago            0.0.0.0:4040->4040/tcp, 0.0.0.0:8888->8888/tcp    spark-jupyter
+f0faf4a0ed6c   apache/kafka:4.1.2      "/__cacert_entrypoin…"   2 days ago       Exited (255) 7 hours ago            9092/tcp, 0.0.0.0:9094->9094/tcp                  kafka
+
+$ docker rm fraude
+fraude
+
+$ docker ps -a
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS                     PORTS                                             NAMES
+eae267cf8329   ollama/ollama:0.40.19   "/bin/ollama serve"      25 minutes ago   Up 25 minutes              0.0.0.0:11434->11434/tcp, [::]:11434->11434/tcp   i1-b09-ollama-1
+8cdc45fafc88   tp-kafka-spark:4.2.0    "jupyter lab --ip=0.…"   2 days ago       Exited (255) 7 hours ago   0.0.0.0:4040->4040/tcp, 0.0.0.0:8888->8888/tcp    spark-jupyter
+f0faf4a0ed6c   apache/kafka:4.1.2      "/__cacert_entrypoin…"   2 days ago       Exited (255) 7 hours ago   9092/tcp, 0.0.0.0:9094->9094/tcp                  kafka
+
+Etape 9 - bon ordre, apres modification du code : 2.8 s
+Etape 9 - mauvais ordre, premiere fois : 275.4 s
+Etape 9 - mauvais ordre, apres modification du code : 274 s
+
+===== etape09_cache.txt =====
+
+$ docker rmi fraude-api:1.1 fraude-api:mauvais
+Untagged: fraude-api:1.1
+Deleted: sha256:4c87a8f5a5f1a5217cc560122845eff1a5bb3ca202a6cb614a1fac2fab3fe410
+Untagged: fraude-api:mauvais
+Deleted: sha256:00f2084026c807a705f382357ad142c09e0b01634e8a03cdf053c0b116dde032
+
+
+===== etape10_transport.txt =====
+
+$ docker images fraude-api:1.0
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+fraude-api:1.0   9fc2489465ed        691MB          157MB        
+
+$ docker save -o fraude-api-1.0.tar fraude-api:1.0
+
+$ [math]::Round((Get-Item fraude-api-1.0.tar).Length / 1MB, 1)
+150
+
+$ docker rmi fraude-api:1.0
+Untagged: fraude-api:1.0
+Deleted: sha256:9fc2489465ed04816c4498fbfb20618401dba27d3a4b3ebb48cf2c66320db98e
+
+$ docker load -i fraude-api-1.0.tar
+Loaded image: fraude-api:1.0
+
+$ docker images fraude-api:1.0
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+fraude-api:1.0   9fc2489465ed        691MB          157MB        
+
+
+===== etape11_cluster.txt =====
